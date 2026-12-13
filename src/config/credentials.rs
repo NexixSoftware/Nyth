@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{config::config::Config, errors::creds::CredError};
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub enum AllowedCredentials {
     Env,
     OsSecureEnclave,
@@ -12,7 +12,7 @@ pub enum AllowedCredentials {
     File,
 }
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct CredentialStore {
     pub credential_storage: AllowedCredentials,
     pub s3_credentials: Option<Credentials>,
