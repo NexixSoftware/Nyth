@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{config::config::Config, errors::creds::CredError};
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub enum AllowedCredentials {
     Env,
     OsSecureEnclave,
@@ -12,10 +12,11 @@ pub enum AllowedCredentials {
     File,
 }
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct CredentialStore {
     pub credential_storage: AllowedCredentials,
     pub s3_credentials: Option<Credentials>,
+    pub s3_region: Option<String>,
     pub r2_account_id: Option<String>,
     pub r2_bucket_id: Option<String>,
 }
@@ -27,6 +28,7 @@ impl CredentialStore {
         Ok(Self {
             credential_storage: cred_storage.to_owned(),
             s3_credentials: Some(load_credentials(cred_storage)?),
+            s3_region: None,
             r2_account_id: None,
             r2_bucket_id: None,
         })
@@ -50,6 +52,7 @@ pub fn create_default_cred_store() -> CredentialStore {
     CredentialStore {
         credential_storage: AllowedCredentials::Env,
         s3_credentials: None,
+        s3_region: None,
         r2_account_id: None,
         r2_bucket_id: None,
     }

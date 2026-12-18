@@ -21,6 +21,7 @@
 mod cli;
 mod config;
 mod errors;
+mod logger;
 mod storage;
 
 use std::path::Path;
@@ -28,9 +29,10 @@ use std::path::Path;
 use crate::{
     cli::lib,
     config::{
-        config::{self as cfg, Config, get_config_path},
+        config::{self as cfg, Config},
         credentials::create_default_cred_store,
     },
+    logger::lib as log,
     storage::{
         backend::build_backend,
         vendor::{Vendors, r2::R2Controller},
@@ -38,7 +40,7 @@ use crate::{
 };
 
 // TODO: change this to be compile-time injected
-pub const SEM_VER: &str = env!("CARGO_PKG_VERSION");
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn init() {
     let creds = create_default_cred_store();
@@ -52,8 +54,7 @@ fn init() {
 // TODO: pipe in StorageBackend implementation
 #[tokio::main]
 async fn main() {
-    println!("main()");
-
+    log::init_tracer();
     let matches = lib::cli().get_matches();
 
     if matches.get_flag("init") {

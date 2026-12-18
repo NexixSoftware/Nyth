@@ -7,6 +7,7 @@ use tokio::{
     fs::File,
     io::{AsyncReadExt, BufReader},
 };
+use tracing::instrument;
 
 use crate::{
     config::credentials::CredentialStore,
@@ -20,10 +21,12 @@ use crate::{
     storage::{backend::StorageBackend, guard},
 };
 
+#[derive(Debug)]
 pub struct R2Controller {
     pub account_id: String,
     pub bucket_name: String,
     pub credentials: CredentialStore,
+    pub region: Region,
 }
 
 const PART_SIZE: usize = 6 * 1024 * 1024; // 6 MiB
@@ -42,19 +45,17 @@ impl StorageBackend for R2Controller {
 
     // TODO: pipe in encryption logic when Cipher is complete
     // upload will upload a file thats >6mib
+    #[instrument(skip(file_path))]
     async fn upload(&self, file_path: &Path) -> Result<Option<[u8; 32]>, StorageError> {
-        let region = Region::R2Eu {
-            account_id: self.account_id.clone(),
-        };
-
         let creds = self
             .credentials
             .s3_credentials
             .clone()
             .ok_or(CredError::MissingCredentials)?;
 
-        let bucket =
-            Arc::new(Bucket::new(&self.bucket_name.clone(), region, creds)?.with_path_style());
+        let bucket = Arc::new(
+            Bucket::new(&self.bucket_name.clone(), self.region.clone(), creds)?.with_path_style(),
+        );
 
         let file_type = mime_guess::from_path(file_path).first_or_octet_stream();
         let file_name = file_path
@@ -126,34 +127,21 @@ impl StorageBackend for R2Controller {
 
         r2_guard.disarm();
 
-        println!("DONE!");
-
         Ok(Some(blake3.finalize().as_bytes().clone()))
     }
 
-    // Small file uploads <5mib
+    // Small file uploads <6mib
+    #[instrument(skip(file_path))]
     async fn put(&self, file_path: &Path) -> Result<[u8; 32], StorageError> {
-        let region = Region::R2Eu {
-            account_id: self.account_id.clone(),
-        };
-
         let creds = self
             .credentials
             .s3_credentials
             .clone()
             .ok_or(CredError::MissingCredentials)?;
 
-        let bucket =
-            Arc::new(Bucket::new(&self.bucket_name.clone(), region, creds)?.with_path_style());
-
-        let file_type = mime_guess::from_path(file_path).first_or_octet_stream();
-        let file_name = file_path
-            .file_name()
-            .ok_or(StorageError::InvalidPath(format!("{:?}", file_path)))?
-            .to_str()
-            .ok_or(StorageError::InvalidPath(
-                "failed to decode path as utf8".to_string(),
-            ))?; // TODO: replace with utf8 error
+        let bucket = Arc::new(
+            Bucket::new(&self.bucket_name.clone(), self.region.clone(), creds)?.with_path_style(),
+        );
 
         let mut file = BufReader::new(File::open(file_path).await?);
 
