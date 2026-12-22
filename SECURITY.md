@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-As NSync is in pre-alpha all users are effectively testers thus no security guarantees shall be made until v0.8.0. 
+As Nyth is in pre-alpha all users are effectively testers thus no security guarantees shall be made until v0.8.0. 
 
 ## Reporting a Vulnerability
 
