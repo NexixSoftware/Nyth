@@ -1,4 +1,4 @@
-// nsync
+// nyth
 // Copyright (C) 2026 NexixSoftware
 
 // This program is free software: you can redistribute it and/or modify

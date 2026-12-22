@@ -48,7 +48,7 @@ impl Config {
 pub fn get_config_path() -> PathBuf {
     dirs::config_dir()
         .expect("failed to find config directory")
-        .join("nsync")
+        .join("nyth")
 }
 
 pub fn write_config(config_path: PathBuf, cfg: Config) -> Result<(), ConfigError> {
